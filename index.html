@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seblak Prasmanan Simulator</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0;font-family:Arial,sans-serif;background:#fff0d5;color:#542b19}
+header {background:#c93620;color:white;text-align:center;padding:25px 10px}
+header h1 {margin:0;font-size:28px}
+nav {background:#ffb13b;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:12px}
+button {cursor:pointer;border:0;border-radius:12px;padding:12px 16px;background:#c93620;color:white;font-weight:bold}
+nav button {background:#71351c}
+button:hover {opacity:.85}
+.container {max-width:850px;margin:20px auto;padding:20px}
+.page {display:none;background:white;padding:22px;border-radius:20px;box-shadow:0 4px 12px #dfc5a4}
+.page.active {display:block}
+.hero {text-align:center;background:#ffe1a8;border-radius:16px;padding:25px;font-size:65px}
+h2 {color:#c93620}
+.card {background:#fff2dc;padding:16px;margin:12px 0;border-radius:14px}
+.toppings {display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.topping {background:#ffe4bd;color:#542b19;padding:15px;text-align:center;border:2px solid #f3bc6b;border-radius:13px}
+.topping.selected {background:#c93620;color:white;border-color:#71351c}
+input,textarea {width:100%;padding:12px;margin:8px 0;border:2px solid #e9bb7c;border-radius:10px;font-family:Arial}
+.option {display:block;width:100%;margin:8px 0;background:#ffe3b7;color:#542b19;text-align:left;border:2px solid #f1c27c}
+.option:disabled {opacity:.65}
+.option.correct {background:#cdeccb;border-color:#3c8c3a;opacity:1}
+.option.wrong {background:#f8c9c2;border-color:#c93620;opacity:1}
+#feedback {font-weight:bold;margin:15px 0}
+footer {text-align:center;padding:20px;color:#884d29}
+.choices {display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.choice {background:#ffe4bd;color:#542b19;border:3px solid #f3bc6b}
+.choice svg {display:block;margin:0 auto 6px;width:100%;max-width:100px;height:80px}
+.choice.selected {background:#fff;border-color:#c93620;box-shadow:0 0 0 3px #c93620}
+.choice:disabled {cursor:default;opacity:.55}
+.stage {display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:10px;background:linear-gradient(#ffe1a8 75%,#a9673b 75%);border-radius:16px;padding:12px}
+#avatarView {width:170px}
+#bowlView {width:min(100%,360px)}
+#quizCard {border:3px solid #c93620}
+#scene {display:block;width:100%;max-width:440px;margin:0 auto;background:#e9c08a;border-radius:16px;touch-action:manipulation;scroll-margin:10px}
+.table {cursor:pointer}
+.table.taken,.table.locked {cursor:default}
+.table.taken {opacity:.4}
+.walking .legL,.walking .legR {animation:step .36s ease-in-out infinite alternate}
+.walking .legR {animation-direction:alternate-reverse}
+.legL,.legR {transform-box:fill-box;transform-origin:50% 0}
+@keyframes step {from {transform:rotate(20deg)} to {transform:rotate(-20deg)}}
+#wok {display:block;width:100%;max-width:440px;margin:0 auto;background:#5a3a2c;border-radius:16px}
+#cookBar {width:100%;height:16px;accent-color:#c93620}
+#cookButton {width:100%;font-size:18px;padding:16px;margin:8px 0;touch-action:manipulation}
+#cookButton:disabled {opacity:.5}
+.flame {transform-box:fill-box;transform-origin:50% 100%;animation:flicker .22s ease-in-out infinite alternate}
+.flame:nth-child(even) {animation-delay:-.11s}
+@keyframes flicker {to {transform:scale(.85,1.3)}}
+.steam {animation:rise 1.8s ease-out infinite;opacity:0}
+@keyframes rise {0% {transform:translateY(20px);opacity:0} 40% {opacity:.7} 100% {transform:translateY(-35px);opacity:0}}
+.bubble {transform-box:fill-box;transform-origin:center;animation:pop .8s ease-out infinite}
+@keyframes pop {from {transform:scale(.2);opacity:.9} to {transform:scale(1.4);opacity:0}}
+.drop {animation:drop .5s ease-in}
+@keyframes drop {from {transform:translateY(-120px);opacity:0}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🌶️ SEBLAK PRASMANAN SIMULATOR 🌶️</h1>
+  <p>Jadi Juragan Seblak Sambil Belajar Translasi!</p>
+</header>
+
+<nav>
+  <button onclick="showPage('home')">🏠 Beranda</button>
+  <button onclick="showPage('tujuan')">🎯 Tujuan</button>
+  <button onclick="showPage('materi')">📚 Materi</button>
+  <button onclick="showPage('game')">🍜 Main Game</button>
+  <button onclick="showPage('refleksi')">💭 Refleksi</button>
+</nav>
+
+<div class="container">
+
+<section id="home" class="page active">
+  <div class="hero">🍜🌶️🥟</div>
+  <h2>Selamat Datang di Warung Seblak!</h2>
+  <p>Halo, Juragan! Hari ini kamu akan menjadi penjual seblak prasmanan. Pilih topping, layani pelanggan, dan selesaikan tantangan matematika!</p>
+  <div class="card">
+    <h3>📋 Misi Hari Ini</h3>
+    <ul>
+      <li>Mempelajari konsep translasi.</li>
+      <li>Meracik seblak dengan 5 topping dan menjawab 5 soal.</li>
+      <li>Mendapatkan skor tertinggi.</li>
+      <li>Menyelesaikan refleksi pembelajaran.</li>
+    </ul>
+  </div>
+  <button onclick="showPage('tujuan')">Mulai Berjualan →</button>
+</section>
+
+<section id="tujuan" class="page">
+  <h2>🎯 Tujuan Pembelajaran</h2>
+  <p>Setelah memainkan game ini, peserta didik diharapkan mampu:</p>
+  <div class="card">
+    <ol>
+      <li>Menjelaskan pengertian translasi.</li>
+      <li>Menentukan arah dan jarak perpindahan titik.</li>
+      <li>Menggunakan rumus translasi pada koordinat Kartesius.</li>
+      <li>Menentukan bayangan suatu titik setelah translasi.</li>
+      <li>Menyelesaikan permasalahan matematika tentang translasi.</li>
+    </ol>
+  </div>
+  <button onclick="showPage('materi')">Lanjut ke Materi →</button>
+</section>
+
+<section id="materi" class="page">
+  <h2>📚 Buku Resep Matematika</h2>
+  <div class="card">
+    <h3>1. Pengertian Translasi</h3>
+    <p>Translasi adalah perpindahan suatu titik atau bangun dari posisi awal ke posisi baru tanpa mengubah bentuk, ukuran, dan arahnya.</p>
+  </div>
+  <div class="card">
+    <h3>2. Rumus Translasi</h3>
+    <p>Jika titik A(x,y) ditranslasikan oleh T(a,b), maka:</p>
+    <h2 style="text-align:center">A(x,y) → A'(x+a,y+b)</h2>
+    <p>Keterangan:</p>
+    <ul>
+      <li>a = perpindahan horizontal.</li>
+      <li>b = perpindahan vertikal.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>3. Arah Translasi</h3>
+    <p>➡️ Kanan = positif</p>
+    <p>⬅️ Kiri = negatif</p>
+    <p>⬆️ Atas = positif</p>
+    <p>⬇️ Bawah = negatif</p>
+  </div>
+  <div class="card">
+    <h3>4. Contoh Soal</h3>
+    <p>Titik A(2,3) ditranslasikan oleh T(4,2). Tentukan bayangannya!</p>
+    <p>A'(2+4,3+2)</p>
+    <p>A' = (6,5)</p>
+    <b>Jadi, bayangan titik A adalah (6,5).</b>
+  </div>
+  <button onclick="showPage('game')">Mulai Layani Pelanggan 🍜</button>
+</section>
+
+<section id="game" class="page">
+  <h2>🍜 Warung Seblakmu</h2>
+  <div class="stage">
+    <svg id="avatarView" viewBox="0 0 120 200" role="img" aria-label="Avatar"></svg>
+    <svg id="bowlView" viewBox="0 0 320 220" role="img" aria-label="Mangkuk seblak"></svg>
+  </div>
+
+  <div id="playArea">
+    <div id="setup" class="card">
+      <h3 id="stepTitle"></h3>
+      <div class="choices" id="choices"></div>
+      <button id="back" onclick="goStep(step-1)">← Kembali</button>
+      <button id="forward" onclick="goStep(step+1)">Lanjut →</button>
+    </div>
+
+    <div id="prasmanan" style="display:none">
+      <p id="status"></p>
+      <div id="quizCard" class="card" style="display:none">
+        <h3 id="number"></h3>
+        <p id="question"></p>
+        <div id="options"></div>
+        <p id="feedback"></p>
+        <button id="next" onclick="nextQuestion()" style="display:none"></button>
+      </div>
+      <div class="card">
+        <h3>🥘 Meja Prasmanan</h3>
+        <p>Ketuk meja topping, lalu kokimu akan berjalan mengambilnya.</p>
+        <svg id="scene" viewBox="0 0 360 480" aria-label="Warung prasmanan"></svg>
+      </div>
+    </div>
+  </div>
+
+  <div id="kitchen" class="card" style="display:none">
+    <h3>👩‍🍳 Dapur Seblak</h3>
+    <svg id="wok" viewBox="0 0 360 300" role="img" aria-label="Wajan di atas kompor"></svg>
+    <p id="cookText" aria-live="polite"></p>
+    <progress id="cookBar" max="100" value="0"></progress>
+    <button id="cookButton" onclick="cook()"></button>
+    <button id="soundButton" onclick="toggleSound()">🔊 Suara: Nyala</button>
+  </div>
+
+  <div id="finish" class="card" style="display:none">
+    <h2>🎉 Seblakmu Siap Disajikan!</h2>
+    <p id="recipe"></p>
+    <p id="finalScore"></p>
+    <p id="message"></p>
+    <button onclick="restartGame()">Main Lagi 🔄</button>
+    <button onclick="showPage('refleksi')">Isi Refleksi →</button>
+  </div>
+</section>
+
+<section id="refleksi" class="page">
+  <h2>💭 Evaluasi Juragan</h2>
+  <p>Ceritakan pengalaman belajarmu! Setelah selesai, unduh atau salin jawabanmu, lalu serahkan kepada guru.</p>
+  <div class="card">
+    <p>Nama dan kelas</p>
+    <input id="nama" placeholder="Contoh: Sari, 9A">
+    <p>1. Apa yang kamu pelajari dari game ini?</p>
+    <textarea id="r1" placeholder="Tulis jawabanmu..."></textarea>
+    <p>2. Apakah kamu sudah memahami materi translasi?</p>
+    <textarea id="r2" placeholder="Tulis jawabanmu..."></textarea>
+    <p>3. Bagian mana yang paling sulit?</p>
+    <textarea id="r3" placeholder="Tulis jawabanmu..."></textarea>
+    <p>4. Apakah game ini membantumu memahami translasi?</p>
+    <textarea id="r4" placeholder="Tulis jawabanmu..."></textarea>
+    <button onclick="downloadReflection()">Unduh Jawaban ⬇️</button>
+    <button onclick="copyReflection()">Salin Jawaban 📋</button>
+    <p id="reflectionResult"></p>
+  </div>
+</section>
+
+</div>
+
+<footer>
+  🌶️ Seblak Prasmanan Simulator 🌶️
+  <p>Matematika Jadi Lebih Seru!</p>
+</footer>
+
+<script>
+function showPage(id) {
+  if (id !== 'game' && typeof setSizzle === 'function' && audio) setSizzle(0);
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+const $ = id => document.getElementById(id);
+
+const avatars = [
+  {name:"Raka", hair:"short", skin:"#e8b48a"},
+  {name:"Sinta", hair:"long", skin:"#f2c6a0"},
+  {name:"Aisyah", hair:"hijab", skin:"#e8b48a"},
+  {name:"Bimo", hair:"curly", skin:"#b97a52"}
+];
+const outfits = [
+  {name:"Celemek Merah", shirt:"#fff7ea", extra:"apron", color:"#c93620"},
+  {name:"Baju Koki", shirt:"#ffffff", extra:"chef", color:"#71351c"},
+  {name:"Batik", shirt:"#7a3f1d", extra:"batik", color:"#f2b544"},
+  {name:"Hoodie", shirt:"#2f7f86", extra:"hoodie", color:"#1d565c"},
+  {name:"Seragam SMP", shirt:"#ffffff", extra:"school", color:"#1f3a6e", pants:"#1f3a6e"},
+  {name:"Kebaya", shirt:"#e88aa6", extra:"kebaya", color:"#8f2f55", pants:"#6b3a20"},
+  {name:"Jaket Denim", shirt:"#4a6fa5", extra:"denim", color:"#f1f1f1", pants:"#2b2b33"},
+  {name:"Kaos Garis", shirt:"#fff3d6", extra:"stripes", color:"#d2462f", pants:"#3d5a80"},
+  {name:"Jersey Bola", shirt:"#1f8a4c", extra:"jersey", color:"#ffffff", pants:"#ffffff"},
+  {name:"Gamis", shirt:"#7d5ba6", extra:"gamis", color:"#e9d5ff", pants:"#7d5ba6"}
+];
+const broths = [
+  {name:"Original Kencur", color:"#e8792b"},
+  {name:"Pedas Merah", color:"#c4281b"},
+  {name:"Kuah Susu Keju", color:"#f4d58d"},
+  {name:"Tom Yum", color:"#e6a01e"}
+];
+const toppingList = [
+ {name:"Telur", art:'<ellipse rx="27" ry="21" fill="#fffdf5" stroke="#e5d8bd"/><circle cx="3" r="11" fill="#ffbd1f"/><circle cx="0" cy="-4" r="3" fill="#ffe08a"/>'},
+ {name:"Sosis", art:'<g transform="rotate(-22)"><rect x="-29" y="-10" width="58" height="20" rx="10" fill="#c9503a"/><path d="M-13-8l7 15M1-8l7 15M15-8l6 13" stroke="#8d2c1e" stroke-width="3"/></g>'},
+ {name:"Dumpling", art:'<path d="M-27 10Q-25-19 0-19T27 10Q0 22-27 10Z" fill="#f6dfae" stroke="#c99a55" stroke-width="2"/><path d="M-14-11l4 9M0-17v11M14-11l-4 9" stroke="#c99a55" stroke-width="2" fill="none"/>'},
+ {name:"Ceker", art:'<path d="M-24 12L0 0L8-22M0 0L22-14M0 0L27 5M0 0L16 20" stroke="#d99a4e" stroke-width="10" stroke-linecap="round" fill="none"/>'},
+ {name:"Udang", art:'<path d="M18 12C-5 28-28 8-18-10S18-22 23-5" stroke="#f47b50" stroke-width="15" fill="none" stroke-linecap="round"/><path d="M-20 5l11-3M-14-13l8 9M5-20l-1 12" stroke="#ffd0b5" stroke-width="3"/><path d="M18 12l12-3l-5 13z" fill="#d94f2b"/>'},
+ {name:"Sawi", art:'<path d="M-3 22C-34 12-30-20-8-19C0-30 24-22 22-8C34 8 16 22-3 22Z" fill="#58a53d"/><path d="M-3 22L4-14M0 4l-13-10M2-2l12-7" stroke="#d8efb0" stroke-width="4" fill="none"/>'},
+ {name:"Bakso", art:'<circle r="20" fill="#b9967c" stroke="#8c6a52" stroke-width="2"/><circle cx="-7" cy="-7" r="5" fill="#d8bda8"/><circle cx="7" cy="5" r="2" fill="#8c6a52"/>'},
+ {name:"Jamur", art:'<rect x="-8" y="-2" width="16" height="24" rx="7" fill="#f3e6cc"/><path d="M-27 3C-24-28 24-28 27 3Z" fill="#a86d3f"/><circle cx="-8" cy="-10" r="3" fill="#d6a577"/>'},
+ {name:"Mie", art:'<path d="M-28-10q9-10 18 0t18 0t20 0M-28 2q9-10 18 0t18 0t20 0M-28 14q9-10 18 0t18 0t20 0" stroke="#f2c14e" stroke-width="6" fill="none" stroke-linecap="round"/>'},
+ {name:"Makaroni", art:'<path d="M-25 8q4-22 22-14M2 14q-2-22 20-19M-10 20q8-14 22-6" stroke="#f4b63f" stroke-width="10" fill="none" stroke-linecap="round"/>'},
+ {name:"Kerupuk", art:'<circle r="22" fill="#f7a8a0"/><path d="M0 0q16-3 13 10T-8 13T-14-8T9-16" stroke="#fff0e6" stroke-width="4" fill="none"/>'},
+ {name:"Siomay", art:'<path d="M-22 18L-18-10Q0-24 18-10L22 18Q0 24-22 18Z" fill="#f3d88f" stroke="#c99a3d" stroke-width="2"/><circle cy="-12" r="8" fill="#e8792b"/>'},
+ {name:"Cumi", art:'<path d="M0-26L17-3Q16 8 0 8T-17-3Z" fill="#f1d3dc" stroke="#b57a8c" stroke-width="2"/><path d="M-11 8q-6 10 0 17M0 8q6 10 0 18M11 8q6 10 0 17" stroke="#b57a8c" stroke-width="4" fill="none" stroke-linecap="round"/>'},
+ {name:"Crab Stick", art:'<g transform="rotate(-20)"><rect x="-29" y="-10" width="58" height="20" rx="4" fill="#fff6ee"/><rect x="-29" y="-10" width="58" height="8" rx="4" fill="#e8452f"/></g>'},
+ {name:"Jagung", art:'<ellipse rx="26" ry="15" fill="#ffd23f"/><path d="M-16-12v24M-5-15v30M6-15v30M17-11v22M-25 0h50" stroke="#d99a12" stroke-width="2"/>'},
+ {name:"Enoki", art:'<path d="M-6 22L-18-12M-2 22L-7-18M2 22L5-18M6 22L18-12" stroke="#f7eed8" stroke-width="5" stroke-linecap="round"/><g fill="#fff8e8" stroke="#c9b48a"><circle cx="-18" cy="-14" r="6"/><circle cx="-7" cy="-20" r="6"/><circle cx="5" cy="-20" r="6"/><circle cx="18" cy="-14" r="6"/></g>'}
+];
+
+const questions = [
+ {q:"Titik A(2,3) ditranslasikan oleh T(4,2). Hasilnya adalah...",
+  options:["(6,5)","(4,6)","(2,5)","(6,3)"],answer:0},
+ {q:"Apa pengertian translasi?",
+  options:["Perputaran bangun","Perpindahan bangun","Pencerminan bangun","Perbesaran bangun"],answer:1},
+ {q:"Titik B(5,4) ditranslasikan oleh T(-2,3). Bayangannya adalah...",
+  options:["(7,7)","(3,1)","(3,7)","(7,1)"],answer:2},
+ {q:"Sebuah titik bergeser 3 satuan ke kanan dan 2 satuan ke atas. Vektor translasinya adalah...",
+  options:["(-3,2)","(3,-2)","(-3,-2)","(3,2)"],answer:3},
+ {q:"Titik C(4,6) ditranslasikan menjadi C'(7,2). Vektor translasinya adalah...",
+  options:["(3,-4)","(-3,4)","(3,4)","(-3,-4)"],answer:0}
+];
+
+const maxTopping = questions.length;
+const spot = i => ({x:45 + 90*(i%4), y:50 + 112*Math.floor(i/4)});
+const home = {x:180, y:466};
+let pos = {...home}, walking = false;
+const slots = [[105,78],[213,78],[160,100],[100,118],[220,118]];
+const stepNames = ["1. Pilih avatar","2. Pilih outfit","3. Pilih kuah"];
+let current = 0, score = 0, answered = false, step = 0;
+let pick = [null,null,null];
+let chosen = [];
+
+function shuffle(list) {
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list;
+}
+
+function avatarSVG(a, o) {
+  const hijab = a.hair === "hijab";
+  let back = "", top = "";
+  if (a.hair === "long") back = '<path d="M28 55Q24 12 60 14T92 55L96 105H24Z" fill="#33211a"/>';
+  if (hijab) back = '<path d="M24 62Q20 10 60 12T96 62L104 112H16Z" fill="'+o.color+'"/>';
+  if (a.hair === "short") top = '<path d="M31 52Q28 18 62 19Q92 20 89 52Q76 32 31 52Z" fill="#2b1b14"/>';
+  if (a.hair === "long") top = '<path d="M31 52Q34 18 60 20T89 52Q65 46 55 30Q48 46 31 52Z" fill="#33211a"/>';
+  if (a.hair === "curly") top = [[36,36],[45,25],[60,21],[75,25],[84,36]].map(p => '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="12" fill="#1f130d"/>').join("");
+  if (hijab) top = '<path d="M31 55Q30 22 60 22T89 55Q85 32 60 31T31 55Z" fill="'+o.color+'"/>';
+  const extra = {
+    apron:'<path d="M42 108H78L84 160H36Z" fill="'+o.color+'"/><path d="M45 110L50 92M75 110L70 92" stroke="'+o.color+'" stroke-width="4"/>',
+    chef:'<path d="M60 94V160" stroke="#bbb" stroke-width="2"/>' + [108,124,140].map(y => '<circle cx="50" cy="'+y+'" r="3" fill="'+o.color+'"/><circle cx="70" cy="'+y+'" r="3" fill="'+o.color+'"/>').join(""),
+    batik:[[40,112],[60,128],[80,112],[40,145],[80,145],[60,152]].map(p => '<path d="M'+p[0]+' '+(p[1]-7)+'l7 7l-7 7l-7-7z" fill="'+o.color+'"/>').join(""),
+    hoodie:'<path d="M42 96Q60 116 78 96" stroke="'+o.color+'" stroke-width="7" fill="none"/><path d="M42 138H78L84 158H36Z" fill="'+o.color+'"/>',
+    school:'<path d="M45 95L60 108L75 95" stroke="#bbb" stroke-width="3" fill="none"/><path d="M56 106H64L68 140L60 150L52 140Z" fill="'+o.color+'"/>',
+    kebaya:'<path d="M43 98L60 130L77 98M60 130V160" stroke="'+o.color+'" stroke-width="5" fill="none"/><circle cx="60" cy="130" r="5" fill="#ffd23f"/>',
+    denim:'<path d="M48 94H72L66 160H54Z" fill="'+o.color+'"/><path d="M33 122h14M73 122h14" stroke="#c9d6ea" stroke-width="3"/>',
+    stripes:'<path d="M32 112H88M26 128H94M23 144H97" stroke="'+o.color+'" stroke-width="7"/>',
+    jersey:'<path d="M45 95L60 106L75 95" stroke="'+o.color+'" stroke-width="5" fill="none"/><text x="60" y="142" text-anchor="middle" font-size="30" font-weight="bold" fill="'+o.color+'">10</text>',
+    gamis:'<path d="M30 160L22 190H98L90 160Z" fill="'+o.shirt+'"/><path d="M60 98V188" stroke="'+o.color+'" stroke-width="5"/>'
+  }[o.extra];
+  const pants = o.pants || "#4a3a32";
+  const leg = (cls,x) => '<g class="'+cls+'"><rect x="'+x+'" y="150" width="17" height="42" rx="6" fill="'+pants+'"/><ellipse cx="'+(x+8.5)+'" cy="192" rx="12" ry="6" fill="#2b1b14"/></g>';
+  return leg("legL",40) + leg("legR",63) + back +
+    '<path d="M22 160Q22 94 60 92T98 160Z" fill="'+o.shirt+'" stroke="#c9a67e"/>' + extra +
+    '<circle cx="60" cy="55" r="30" fill="'+a.skin+'"/>' + top +
+    '<circle cx="49" cy="57" r="3.5" fill="#2b1b14"/><circle cx="71" cy="57" r="3.5" fill="#2b1b14"/>' +
+    '<path d="M50 69Q60 78 70 69" stroke="#8d3b2b" stroke-width="3" fill="none" stroke-linecap="round"/>';
+}
+
+function bowlSVG(broth) {
+  const color = broth ? broth.color : "#e9dfd0";
+  let inside = "";
+  if (broth) {
+    const crackers = [[80,100,"#ffd9a0"],[130,70,"#f7a8a0"],[190,128,"#fff0c2"],[240,96,"#ffd9a0"],[140,135,"#f7a8a0"],[175,64,"#fff0c2"]];
+    inside = crackers.map((c,i) => '<path transform="translate('+c[0]+' '+c[1]+') rotate('+(i*47)+')" d="M-18 0q9-14 18 0t18 0" stroke="'+c[2]+'" stroke-width="9" fill="none" stroke-linecap="round"/>').join("") +
+      chosen.map((t,i) => '<g transform="translate('+slots[i][0]+' '+slots[i][1]+')">'+t.art+'</g>').join("");
+  }
+  const steam = broth ? '<path d="M110 35q-14-14 0-28M160 30q-14-14 0-28M210 35q-14-14 0-28" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".8"/>' : "";
+  return steam +
+    '<path d="M25 98Q35 205 160 210T295 98Z" fill="#fff" stroke="#b9987a" stroke-width="3"/>' +
+    '<path d="M48 150Q160 195 272 150" stroke="#c93620" stroke-width="9" fill="none"/>' +
+    '<ellipse cx="160" cy="98" rx="135" ry="60" fill="#fff" stroke="#b9987a" stroke-width="3"/>' +
+    '<ellipse cx="160" cy="98" rx="122" ry="50" fill="'+color+'"/>' + inside;
+}
+
+function drawStage() {
+  $("avatarView").innerHTML = avatarSVG(avatars[pick[0] ?? 0], outfits[pick[1] ?? 0]);
+  $("bowlView").innerHTML = bowlSVG(broths[pick[2]]);
+}
+
+function card(label, art, view, selected, onclick) {
+  const b = document.createElement("button");
+  b.className = "choice" + (selected ? " selected" : "");
+  b.setAttribute("aria-pressed", selected);
+  b.innerHTML = '<svg viewBox="'+view+'" aria-hidden="true">'+art+'</svg>' + label;
+  b.onclick = onclick;
+  return b;
+}
+
+function goStep(n) {
+  step = Math.max(0, n);
+  const inSetup = step < 3;
+  $("setup").style.display = inSetup ? "block" : "none";
+  $("prasmanan").style.display = inSetup ? "none" : "block";
+  drawStage();
+  $("avatarView").style.display = inSetup ? "" : "none";
+  if (!inSetup) { renderScene(); return; }
+
+  $("stepTitle").innerText = stepNames[step];
+  $("choices").innerHTML = "";
+  const list = [avatars, outfits, broths][step];
+  list.forEach((item,i) => {
+    const art = step === 0 ? avatarSVG(item, outfits[0]) :
+      step === 1 ? avatarSVG(avatars[pick[0]], item) :
+      '<circle cx="50" cy="50" r="44" fill="#fff" stroke="#b9987a" stroke-width="4"/><circle cx="50" cy="50" r="34" fill="'+item.color+'"/>';
+    $("choices").appendChild(card(item.name, art, step < 2 ? "0 0 120 200" : "0 0 100 100",
+      pick[step] === i, () => { pick[step] = i; goStep(step); }));
+  });
+  $("back").style.display = step ? "inline-block" : "none";
+  $("forward").disabled = pick[step] === null;
+  $("forward").style.opacity = pick[step] === null ? .4 : 1;
+}
+
+function place() {
+  $("walker").setAttribute("transform", "translate("+(pos.x-22)+" "+(pos.y-71)+") scale(.36)");
+}
+
+function renderScene() {
+  const busy = $("quizCard").style.display !== "none";
+  $("status").innerText = "Topping: " + chosen.length + " / " + maxTopping + "   ⭐ Skor: " + score +
+    (busy ? "" : "\nPilih satu topping untuk mendapat tantangan!");
+  let html = "";
+  toppingList.forEach((t,i) => {
+    const p = spot(i), taken = chosen.includes(t);
+    html += '<g class="table'+(taken ? " taken" : busy ? " locked" : "")+'" data-i="'+i+'" role="button" tabindex="0" aria-label="'+t.name+'" aria-disabled="'+(taken || busy)+'">' +
+      '<rect x="'+(p.x-38)+'" y="'+(p.y-34)+'" width="76" height="66" rx="10" fill="#8a4b25"/>' +
+      '<rect x="'+(p.x-34)+'" y="'+(p.y-31)+'" width="68" height="44" rx="8" fill="#fff2dc"/>' +
+      '<g transform="translate('+p.x+' '+(p.y-9)+') scale(.72)">'+t.art+'</g>' +
+      '<text x="'+p.x+'" y="'+(p.y+26)+'" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff">'+(taken ? "✓ " : "")+t.name+'</text></g>';
+  });
+  html += '<g id="walker">'+avatarSVG(avatars[pick[0]], outfits[pick[1]])+'</g>';
+  $("scene").innerHTML = html;
+  place();
+}
+
+// jalan lewat lorong di antara meja
+function walkTo(target, done) {
+  const aisle = [90,180,270].reduce((a,b) => Math.abs(b-target.x) < Math.abs(a-target.x) ? b : a);
+  const path = Math.abs(target.y-pos.y) < 1 ? [target] : [{x:aisle,y:pos.y}, {x:aisle,y:target.y}, target];
+  walking = true;
+  $("walker").classList.add("walking");
+  let last = null;
+  function frame(time) {
+    let move = last === null ? 0 : Math.min(time-last, 50) * 0.2;
+    last = time;
+    while (path.length) {
+      const dx = path[0].x-pos.x, dy = path[0].y-pos.y, d = Math.hypot(dx,dy);
+      if (d > move) { if (d) { pos.x += dx/d*move; pos.y += dy/d*move; } break; }
+      pos = {...path.shift()};
+      move -= d;
+    }
+    place();
+    if (path.length) return requestAnimationFrame(frame);
+    walking = false;
+    $("walker").classList.remove("walking");
+    done();
+  }
+  requestAnimationFrame(frame);
+}
+
+function chooseTable(e) {
+  const table = e.target.closest(".table");
+  if (!table || walking || $("quizCard").style.display !== "none") return;
+  const i = Number(table.dataset.i), t = toppingList[i];
+  if (chosen.includes(t) || chosen.length >= maxTopping) return;
+  const p = spot(i);
+  walkTo({x:p.x, y:p.y+56}, () => takeTopping(t));
+}
+$("scene").addEventListener("click", chooseTable);
+$("scene").addEventListener("keydown", e => {
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); chooseTable(e); }
+});
+
+function takeTopping(topping) {
+  current = chosen.length;
+  chosen.push(topping);
+  answered = false;
+  const q = questions[current];
+  $("quizCard").style.display = "block";
+  $("number").innerText = topping.name + " masuk! Tantangan " + (current+1) + " dari " + maxTopping;
+  $("question").innerText = q.q;
+  $("feedback").innerText = "";
+  $("next").style.display = "none";
+  $("options").innerHTML = "";
+  shuffle(q.options.map((text,i) => ({text, correct: i === q.answer}))).forEach(option => {
+    const b = document.createElement("button");
+    b.className = "option";
+    b.innerText = option.text;
+    b.dataset.correct = option.correct;
+    b.onclick = () => checkAnswer(b);
+    $("options").appendChild(b);
+  });
+  drawStage();
+  renderScene();
+  $("quizCard").scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+
+function checkAnswer(button) {
+  if (answered) return;
+  answered = true;
+  const q = questions[current];
+  document.querySelectorAll(".option").forEach(b => {
+    b.disabled = true;
+    if (b.dataset.correct === "true") b.classList.add("correct");
+  });
+  if (button.dataset.correct === "true") {
+    score += 20;
+    $("feedback").innerText = "🎉 Benar! +20 poin";
+  } else {
+    button.classList.add("wrong");
+    $("feedback").innerText = "❌ Belum tepat! Jawaban benar: " + q.options[q.answer];
+  }
+  renderScene();
+  $("next").style.display = "inline-block";
+  $("next").innerText = chosen.length === maxTopping ? "Masak Seblak 🔥" : "Ambil Topping Lagi →";
+}
+
+function nextQuestion() {
+  $("quizCard").style.display = "none";
+  if (chosen.length < maxTopping) { renderScene(); $("scene").scrollIntoView({behavior:"smooth", block:"nearest"}); return; }
+  startCooking();
+}
+
+function serve() {
+  stopSound();
+  $("kitchen").style.display = "none";
+  document.querySelector(".stage").style.display = "";
+  $("avatarView").style.display = "";
+  $("finish").style.display = "block";
+  $("recipe").innerText = "Koki: " + avatars[pick[0]].name + "\nKuah: " + broths[pick[2]].name +
+    "\nTopping: " + chosen.map(t => t.name).join(", ");
+  $("finalScore").innerText = "Skor akhir kamu: " + score + " / 100";
+  $("message").innerText =
+    score === 100 ? "Sempurna! Kamu Juragan Seblak Hebat! 🏆" :
+    score >= 60 ? "Hebat! Warungmu sukses hari ini! 🍜" :
+    "Tetap semangat, belajar lagi agar semakin jago! 💪";
+}
+
+function restartGame() {
+  stopSound();
+  $("kitchen").style.display = "none";
+  document.querySelector(".stage").style.display = "";
+  current = 0; score = 0; chosen = []; pick = [null,null,null]; pos = {...home};
+  $("finish").style.display = "none";
+  $("quizCard").style.display = "none";
+  $("playArea").style.display = "block";
+  goStep(0);
+}
+
+// DAPUR
+const cookSteps = [
+  {button:"🔥 Nyalakan Kompor", text:"Siapkan wajanmu, Juragan!"},
+  {button:"🧄 Tumis Bumbu", text:"Kompor menyala. Masukkan bawang, cabai, dan kencur."},
+  {button:"💧 Tuang Kuah", text:"Sreeeng... bumbunya harum!"},
+  {button:"🥘 Masukkan Isian", text:"Kuah mulai mendidih. Saatnya kerupuk dan topping."},
+  {button:"🥄 Aduk!", text:"Ketuk tombol Aduk sampai seblaknya matang."},
+  {button:"🍜 Tuang ke Mangkuk", text:"Matang! Wangi seblaknya sampai ke tetangga."}
+];
+const stirNeeded = 8;
+let cookStep = 0, stirs = 0, angle = 0, cooking = false;
+let audio = null, noise = null, volume = null, bubbleTimer = null, soundOn = true;
+
+function startCooking() {
+  cookStep = 0; stirs = 0; angle = 0; cooking = false;
+  $("playArea").style.display = "none";
+  document.querySelector(".stage").style.display = "none";
+  $("kitchen").style.display = "block";
+  buildWok();
+  showCookStep();
+  $("kitchen").scrollIntoView({behavior:"smooth"});
+}
+
+function buildWok() {
+  $("wok").innerHTML =
+    '<rect y="235" width="360" height="65" fill="#3b3b42"/><circle cx="60" cy="272" r="13" fill="#bbb"/><circle cx="300" cy="272" r="13" fill="#bbb"/>' +
+    '<g id="fire"></g><rect x="85" y="232" width="190" height="12" rx="5" fill="#17171a"/>' +
+    '<path d="M35 120Q45 228 180 232T325 120Z" fill="#2c2c31"/><rect x="318" y="108" width="42" height="16" rx="7" fill="#8a4b25"/>' +
+    '<ellipse cx="180" cy="120" rx="147" ry="58" fill="#4a4a52"/><ellipse id="liquid" cx="180" cy="124" rx="130" ry="48" fill="#3a3a40" style="transition:fill 1s"/>' +
+    '<g id="bubbles"></g><g id="food"></g><g id="pour"></g>' +
+    '<g id="spoon" style="display:none"><path d="M0 0L55-95" stroke="#b9793f" stroke-width="11" stroke-linecap="round"/><ellipse rx="22" ry="12" fill="#b9793f"/></g>' +
+    '<g id="smoke"></g>';
+}
+
+function showCookStep() {
+  $("cookText").innerText = cookSteps[cookStep].text;
+  $("cookButton").innerText = cookSteps[cookStep].button;
+  $("cookButton").disabled = false;
+  $("cookBar").value = cookStep < 4 ? cookStep * 15 : cookStep === 4 ? 60 + stirs * 40 / stirNeeded : 100;
+}
+
+function addFood(art, i, total, scale) {
+  const outer = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  outer.dataset.a = i * 2 * Math.PI / total + scale;
+  outer.dataset.r = 40 + (i % 3) * 30;
+  outer.dataset.s = scale;
+  outer.innerHTML = '<g class="drop">' + art + '</g>';
+  $("food").appendChild(outer);
+  moveFood(outer);
+}
+
+function moveFood(g) {
+  const a = Number(g.dataset.a) + angle, r = Number(g.dataset.r);
+  g.setAttribute("transform", "translate("+(180 + Math.cos(a)*r)+" "+(122 + Math.sin(a)*r*.34)+") scale("+g.dataset.s+")");
+}
+
+function cook() {
+  if (cooking) return;
+  startSound();
+  const wait = ms => { cooking = true; $("cookButton").disabled = true; setTimeout(() => { cooking = false; cookStep++; showCookStep(); }, ms); };
+
+  if (cookStep === 0) {
+    $("fire").innerHTML = [110,138,166,194,222,250].map(x => '<g class="flame"><path d="M'+(x-13)+' 234Q'+(x-12)+' 218 '+x+' 200Q'+(x+13)+' 220 '+(x+13)+' 234Z" fill="#ff7a1a"/><path d="M'+(x-6)+' 234L'+x+' 216L'+(x+6)+' 234Z" fill="#ffe066"/></g>').join("");
+    $("liquid").setAttribute("fill", "#6b5a2a");
+    wait(700);
+  } else if (cookStep === 1) {
+    const bits = ['<ellipse rx="9" ry="6" fill="#f4e3d0"/>','<path d="M-11 0Q0-9 12 3Q0 6-11 0Z" fill="#d7261e"/>','<ellipse rx="10" ry="7" fill="#d9a441"/>'];
+    for (let i = 0; i < 15; i++) addFood(bits[i%3], i, 15, 1);
+    setSizzle(.25);
+    wait(1500);
+  } else if (cookStep === 2) {
+    const color = broths[pick[2]].color;
+    $("pour").innerHTML = '<path d="M240 0Q215 50 190 125" stroke="'+color+'" stroke-width="20" fill="none" stroke-linecap="round"/>';
+    $("liquid").setAttribute("fill", color);
+    setSizzle(.08);
+    setTimeout(() => { $("pour").innerHTML = ""; boil(); }, 1100);
+    wait(1300);
+  } else if (cookStep === 3) {
+    const cracker = '<path d="M-18 0q9-14 18 0t18 0" stroke="#ffd9a0" stroke-width="9" fill="none" stroke-linecap="round"/>';
+    const items = [...chosen.map(t => t.art), cracker, cracker, cracker];
+    items.forEach((art,i) => setTimeout(() => addFood(art, i, items.length, .8), i * 220));
+    wait(items.length * 220 + 500);
+  } else if (cookStep === 4) {
+    stir();
+  } else {
+    serve();
+  }
+}
+
+function stir() {
+  cooking = true;
+  $("cookButton").disabled = true;
+  $("spoon").style.display = "";
+  setSizzle(.15);
+  const from = angle;
+  let start = null;
+  requestAnimationFrame(function frame(time) {
+    if (start === null) start = time;
+    const t = Math.min((time - start) / 350, 1);
+    angle = from + t * Math.PI / 2;
+    [...$("food").children].forEach(moveFood);
+    $("spoon").setAttribute("transform", "translate("+(180 + Math.cos(angle)*80)+" "+(122 + Math.sin(angle)*28)+")");
+    if (t < 1) return requestAnimationFrame(frame);
+    cooking = false;
+    stirs++;
+    setSizzle(.05);
+    if (stirs >= stirNeeded) cookStep++;
+    showCookStep();
+    if (cookStep === 4) $("cookText").innerText = "Terus aduk... " + stirs + " / " + stirNeeded;
+  });
+}
+
+function boil() {
+  $("bubbles").innerHTML = [[90,125],[130,145],[170,105],[215,148],[255,118],[200,125],[120,108],[275,138]].map((p,i) =>
+    '<circle class="bubble" style="animation-delay:-'+(i*.13)+'s" cx="'+p[0]+'" cy="'+p[1]+'" r="9" fill="none" stroke="#fff" stroke-width="3"/>').join("");
+  $("smoke").innerHTML = [110,160,210,255].map((x,i) =>
+    '<path class="steam" style="animation-delay:'+(i*.4)+'s" d="M'+x+' 95q-18-18 0-36t0-36" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/>').join("");
+  bubbleTimer = setInterval(blip, 160);
+}
+
+// SUARA (dibuat langsung oleh browser)
+function startSound() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  if (!audio) {
+    audio = new AC();
+    const buffer = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = (Math.random()*2 - 1) * (Math.random() < .02 ? 1 : .3);
+    const source = audio.createBufferSource(), filter = audio.createBiquadFilter();
+    source.buffer = buffer; source.loop = true;
+    filter.type = "highpass"; filter.frequency.value = 3000;
+    noise = audio.createGain(); noise.gain.value = 0;
+    volume = audio.createGain(); volume.gain.value = soundOn ? 1 : 0;
+    source.connect(filter).connect(noise).connect(volume).connect(audio.destination);
+    source.start();
+  }
+  audio.resume();
+}
+
+function setSizzle(level) {
+  if (noise) noise.gain.setTargetAtTime(level, audio.currentTime, .1);
+}
+
+function blip() {
+  if (!audio || !$("game").classList.contains("active")) return;
+  const o = audio.createOscillator(), g = audio.createGain(), now = audio.currentTime;
+  o.frequency.setValueAtTime(150 + Math.random()*200, now);
+  o.frequency.exponentialRampToValueAtTime(600, now + .08);
+  g.gain.setValueAtTime(.08, now);
+  g.gain.exponentialRampToValueAtTime(.001, now + .09);
+  o.connect(g).connect(volume);
+  o.start(now); o.stop(now + .1);
+}
+
+function stopSound() {
+  clearInterval(bubbleTimer);
+  setSizzle(0);
+}
+
+function toggleSound() {
+  soundOn = !soundOn;
+  if (volume) volume.gain.value = soundOn ? 1 : 0;
+  $("soundButton").innerText = soundOn ? "🔊 Suara: Nyala" : "🔇 Suara: Mati";
+}
+
+function reflectionText() {
+  const ids = ["nama","r1","r2","r3","r4"];
+  if (!ids.every(id => $(id).value.trim() !== "")) {
+    $("reflectionResult").innerText = "Silakan lengkapi nama dan semua pertanyaan refleksi!";
+    return null;
+  }
+  const finished = $("finish").style.display === "block";
+  return "REFLEKSI SEBLAK PRASMANAN SIMULATOR\n" +
+    "Nama/Kelas: " + $("nama").value.trim() + "\n" +
+    "Skor: " + (finished ? score + " / 100" : "belum selesai bermain") + "\n\n" +
+    "1. Yang dipelajari:\n" + $("r1").value.trim() + "\n\n" +
+    "2. Pemahaman translasi:\n" + $("r2").value.trim() + "\n\n" +
+    "3. Bagian tersulit:\n" + $("r3").value.trim() + "\n\n" +
+    "4. Manfaat game:\n" + $("r4").value.trim() + "\n";
+}
+
+function downloadReflection() {
+  const text = reflectionText();
+  if (!text) return;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], {type:"text/plain"}));
+  a.download = "refleksi-translasi.txt";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  $("reflectionResult").innerText = "💗 File refleksi dibuat. Serahkan file itu kepada guru.";
+}
+
+function copyReflection() {
+  const text = reflectionText();
+  if (!text) return;
+  const fail = () => $("reflectionResult").innerText = "Gagal menyalin. Gunakan tombol Unduh Jawaban.";
+  if (!navigator.clipboard) return fail();
+  navigator.clipboard.writeText(text).then(
+    () => $("reflectionResult").innerText = "💗 Jawaban disalin. Tempel dan kirim kepada guru.",
+    fail
+  );
+}
+
+goStep(0);
+</script>
+</body>
+</html>
